@@ -123,7 +123,7 @@ There are two independent queues: `X → Y` and `Y → X`. On each scheduled run
 | `app/database/repository.py` | `MessageRepository`: add, count, paginated list, get, claim random, delete pending/delivered, release claim(s) |
 | `app/scheduler/jobs.py` | `build_scheduler()` — `AsyncIOScheduler` + timezone-aware `CronTrigger` (`max_instances=1`, `coalesce=True`) |
 | `app/services/delivery.py` | `DeliveryService` — serialised per-direction delivery: claim → send → delete only on success |
-| `tests/` | 33 pytest tests (`test_bird.py`, `test_config.py`, `test_pending_panel.py`, `test_text_style.py`) |
+| `tests/` | 34 pytest tests (`test_bird.py`, `test_config.py`, `test_pending_panel.py`, `test_text_style.py`) |
 | `.env.example` | Placeholder environment file — copy to `.env` |
 | `requirements.txt` / `requirements-dev.txt` | Runtime and test dependencies |
 | `pytest.ini` | Pytest configuration (`asyncio_mode = auto`, `testpaths = tests`) |
@@ -269,7 +269,7 @@ Main menu (inline buttons):
 | Test file | Tests | Covers |
 |---|---|---|
 | `tests/test_bird.py` | 10 | Adding for either direction, two-user authorization, random selection, delete-on-success, keep-on-failure, one delivery per direction per run, empty queues, independent per-direction failures, persistence across restart |
-| `tests/test_config.py` | 9 | Settings loading, recipient mapping, missing/invalid values, duplicate users rejected, token never leaks into errors, `.env` resolved independently of cwd |
+| `tests/test_config.py` | 10 | Settings loading, recipient mapping, missing/invalid values, duplicate users rejected, token never leaks into errors, absolute env-file path independent of cwd |
 | `tests/test_pending_panel.py` | 10 | Listing only your own messages, pagination, owner-only deletion, claimed/foreign/nonexistent protection, deleted messages never delivered, callback parsing, verbatim rendering |
 | `tests/test_text_style.py` | 4 | Unicode italic letter mapping and preservation of non-letter characters |
 

@@ -75,12 +75,28 @@ def test_error_message_never_contains_token(monkeypatch):
 
 
 def test_env_file_resolved_independently_of_cwd(tmp_path, monkeypatch):
-    """Loading must find the project-root .env even from another directory."""
+    """An absolute env_file path loads the same from any working directory."""
     _clean_env(monkeypatch)
-    monkeypatch.chdir(tmp_path)  # cwd is now outside the project
-    s = build_settings()  # reads the real project .env via absolute path
-    assert s.bot_token  # present and non-empty
-    assert s.user_x_id != s.user_y_id
+    env_file = tmp_path / "project.env"
+    env_file.write_text(
+        "BOT_TOKEN=123456:test-token\nUSER_X_ID=111\nUSER_Y_ID=222\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setitem(Settings.model_config, "env_file", (str(env_file),))
+    other_cwd = tmp_path / "somewhere-else"
+    other_cwd.mkdir()
+    monkeypatch.chdir(other_cwd)  # cwd is now outside the env file's directory
+    s = build_settings()
+    assert s.bot_token == "123456:test-token"
+    assert s.user_x_id == 111
+    assert s.user_y_id == 222
+
+
+def test_project_env_path_is_absolute_and_rooted():
+    from app.config import ENV_FILE, PROJECT_ROOT
+
+    assert ENV_FILE.is_absolute()
+    assert ENV_FILE == PROJECT_ROOT / ".env"
 
 
 def test_friendly_error_does_not_leak_token_value(monkeypatch):
